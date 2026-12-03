@@ -28,6 +28,21 @@ public abstract class Game {
         return finished;
     }
 
+    // Set the current player's turn.
+    private synchronized void setTurn(PlayerType turn) {
+        this.turn = turn;
+    }
+
+    // Set the winner of the game.
+    private synchronized void setWinner(PlayerType winner) {
+        this.winner = winner;
+    }
+
+    // Set the game status.
+    private synchronized void setFinished(boolean finished) {
+        this.finished = finished;
+    }
+
     // Return all available cells.
     public synchronized List<Cell> getFreeCells() {
 
@@ -49,8 +64,8 @@ public abstract class Game {
     public synchronized void printBoard() {
 
         for (PlayerType[] row : gameBoard) {
-
             for (PlayerType cell : row) {
+
                 System.out.print(
                     (cell == null ? "." : cell) + " "
                 );
@@ -80,18 +95,18 @@ public abstract class Game {
 
         if (hasWon(type)) {
 
-            winner = type;
-            finished = true;
+            setWinner(type);
+            setFinished(true);
 
         } else if (getFreeCells().isEmpty()) {
 
-            finished = true;
+            setFinished(true);
             System.out.println("Board is full");
 
         } else {
 
-            turn = type == PlayerType.X
-                    ? PlayerType.O : PlayerType.X;
+            setTurn(type == PlayerType.X
+                    ? PlayerType.O : PlayerType.X);
         }
 
         notifyAll();
@@ -110,7 +125,7 @@ public abstract class Game {
 
         if (free.isEmpty()) {
 
-            finished = true;
+            setFinished(true);
             System.out.println("Board is full");
             notifyAll();
 
@@ -138,7 +153,7 @@ public abstract class Game {
     // Stop the game and release waiting threads.
     public synchronized void stopGame() {
 
-        finished = true;
+        setFinished(true);
         notifyAll();
     }
 
@@ -153,9 +168,7 @@ public abstract class Game {
         };
 
         for (int r = 0; r < 5; r++) {
-
             for (int c = 0; c < 5; c++) {
-
                 for (int[] d : directions) {
 
                     int endR = r + 3 * d[0];
